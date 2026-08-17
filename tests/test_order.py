@@ -9,6 +9,7 @@ RENT_DATE = (date.today() + timedelta(days=3)).strftime("%d.%m.%Y")
 ORDER_DATA = [
     {
         "entry_point": "top",
+        "click_method": "click_top_order_button",
         "first_name": "Иван",
         "last_name": "Петров",
         "address": "Москва, ул. Ленина, 1",
@@ -21,6 +22,7 @@ ORDER_DATA = [
     },
     {
         "entry_point": "bottom",
+        "click_method": "click_bottom_order_button",
         "first_name": "Анна",
         "last_name": "Смирнова",
         "address": "Москва, ул. Мира, 5",
@@ -44,10 +46,7 @@ class TestOrder:
         main_page = MainPage(driver)
         main_page.accept_cookie()
 
-        if order_data["entry_point"] == "top":
-            order_page = main_page.click_top_order_button()
-        else:
-            order_page = main_page.click_bottom_order_button()
+        order_page = getattr(main_page, order_data["click_method"])()
 
         order_page.fill_first_name(order_data["first_name"])
         order_page.fill_last_name(order_data["last_name"])

@@ -2,12 +2,14 @@ import pytest
 from selenium import webdriver
 from selenium.webdriver.firefox.service import Service
 from webdriver_manager.firefox import GeckoDriverManager
+from utils.constants import BASE_URL
+
 
 @pytest.fixture(scope="function")
 def driver():
     service = Service(GeckoDriverManager().install())
     driver = webdriver.Firefox(service=service)
     driver.maximize_window()
-    driver.get("https://qa-scooter.praktikum-services.ru/")
+    driver.get(BASE_URL)
     yield driver
     driver.quit()

@@ -1,7 +1,6 @@
 import allure
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from pages.main_page import MainPage
+from utils.constants import BASE_URL, DZEN_URL
 
 
 @allure.feature("Логотипы")
@@ -14,24 +13,15 @@ class TestLogo:
         main_page.accept_cookie()
         main_page.click_scooter_logo()
 
-        assert main_page.get_current_url() == "https://qa-scooter.praktikum-services.ru/", \
-            "После клика по логотипу Самоката не открылась главная страница"
+        assert main_page.get_current_url() == BASE_URL
 
     @allure.title("Логотип Яндекса открывает Дзен в новой вкладке")
     def test_yandex_logo_redirect_to_dzen(self, driver):
-        main_page = MainPage(driver)
+        main_page = MainPage(driver)  # <-- добавить эту строку
         main_page.accept_cookie()
         main_page.click_yandex_logo()
+        main_page.switch_to_new_tab()
+        main_page.wait_for_url_contains(DZEN_URL)
 
-        # Ожидаем появления новой вкладки
-        WebDriverWait(driver, 10).until(EC.number_of_windows_to_be(2))
+        assert DZEN_URL in main_page.get_current_url()
 
-        original_window = driver.current_window_handle
-        new_window = [window for window in driver.window_handles if window != original_window][0]
-        driver.switch_to.window(new_window)
-
-        # Ждём редирект на dzen.ru
-        WebDriverWait(driver, 10).until(EC.url_contains("dzen.ru"))
-
-        assert "dzen.ru" in driver.current_url, \
-            "После клика по логотипу Яндекса не открылся Дзен"

@@ -13,9 +13,7 @@ class OrderPageLocators:
     COMMENT_INPUT = (By.XPATH, "//input[@placeholder='Комментарий для курьера']")
     ORDER_BUTTON = (By.XPATH, "//div[contains(@class,'Order_Buttons')]//button[text()='Заказать']")
     CONFIRM_BUTTON = (By.XPATH, "//div[contains(@class,'Order_Modal')]//button[normalize-space()='Да']")
-
-    SUCCESS_MESSAGE = (By.XPATH,
-                       "//*[contains(normalize-space(.), 'Заказ оформлен') or contains(normalize-space(.), 'заказ оформлен')]")
+    SUCCESS_MESSAGE = (By.XPATH, "//*[contains(., 'Заказ оформлен') or contains(., 'заказ оформлен')]")
     RENTAL_PERIOD_OPTION_TEMPLATE = "//div[contains(@class,'Dropdown-option') and normalize-space()='{}']"
     COLOR_LABEL_TEMPLATE = "//label[@for='{}']"
     METRO_OPTION_TEMPLATE = "//div[contains(@class,'select-search__select')]//li//div[normalize-space()='{}']"

@@ -1,12 +1,8 @@
 import allure
-from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from pages.base_page import BasePage
 from locators.order_page_locators import OrderPageLocators
-from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.common.action_chains import ActionChains
+from selenium.webdriver.common.by import By
 
 class OrderPage(BasePage):
 
@@ -48,12 +44,7 @@ class OrderPage(BasePage):
 
     @allure.step("Заполнить дату аренды: {date}")
     def fill_rent_date(self, date: str):
-        element = self.wait.until(EC.element_to_be_clickable(OrderPageLocators.RENT_DATE_INPUT))
-        element.click()
-        element.clear()
-        element.send_keys(date)
-        # Подтверждаем ввод (иногда поле требует Enter)
-        element.send_keys(Keys.RETURN)
+        self.fill_and_press_enter(OrderPageLocators.RENT_DATE_INPUT, date)
         return self
 
     @allure.step("Выбрать срок аренды: {period}")
@@ -74,24 +65,17 @@ class OrderPage(BasePage):
         self.fill(OrderPageLocators.COMMENT_INPUT, comment)
         return self
 
+
     @allure.step("Нажать кнопку «Заказать»")
     def click_order_button(self):
-        button = self.wait.until(EC.element_to_be_clickable(OrderPageLocators.ORDER_BUTTON))
-        self.driver.execute_script("arguments[0].click();", button)
+        self.click(OrderPageLocators.ORDER_BUTTON)
         return self
 
     @allure.step("Подтвердить заказ в модальном окне")
     def confirm_order(self):
-        button = self.wait.until(EC.element_to_be_clickable(OrderPageLocators.CONFIRM_BUTTON))
-        ActionChains(self.driver).move_to_element(button).click().perform()
+        self.click(OrderPageLocators.CONFIRM_BUTTON)
         return self
 
     @allure.step("Проверить видимость сообщения об успешном создании заказа")
     def is_success_message_visible(self) -> bool:
-        try:
-            # Ищем любой элемент, содержащий текст "Заказ оформлен" (без учёта регистра)
-            success_locator = (By.XPATH, "//*[contains(., 'Заказ оформлен') or contains(., 'заказ оформлен')]")
-            self.wait.until(EC.presence_of_element_located(success_locator))
-            return True
-        except:
-            return False
+        return self.is_visible(OrderPageLocators.SUCCESS_MESSAGE)
